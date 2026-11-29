@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Plus, Pencil, Trash2, X, Check, Star, Loader2, Image as ImgIcon, AlertCircle } from 'lucide-react';
 import {
   subscribePrograms, subscribeCompanies, addProgram, updateProgram,
-  deleteProgram,
+  deleteProgram, firestoreErrorMessage,
 } from '../lib/firestore';
 import { uploadImage } from '../lib/cloudinary';
 import { compressImage } from '../lib/image';
@@ -30,8 +30,8 @@ export default function ProgramsTab() {
   const [error, setError] = useState('');
   const fileRef = useRef();
 
-  useEffect(() => subscribePrograms(setPrograms), []);
-  useEffect(() => subscribeCompanies(setCompanies), []);
+  useEffect(() => subscribePrograms(setPrograms, (err) => setError(firestoreErrorMessage(err))), []);
+  useEffect(() => subscribeCompanies(setCompanies, (err) => setError(firestoreErrorMessage(err))), []);
 
   function openNew() {
     setForm(emptyForm);
@@ -94,7 +94,7 @@ export default function ProgramsTab() {
       setEditing(null);
       setForm(emptyForm);
     } catch (err) {
-      setError(err?.message || 'حدث خطأ غير متوقع أثناء الحفظ');
+      setError(firestoreErrorMessage(err));
     }
   }
 

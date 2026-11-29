@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { subscribePrograms, subscribeSettings } from '../lib/firestore';
+import { firestoreErrorMessage, subscribePrograms, subscribeSettings } from '../lib/firestore';
 import { groupByTypeAndMonth } from '../lib/dateUtils';
 import CoverHeader from './components/CoverHeader';
 import SidebarBanner from './components/SidebarBanner';
@@ -13,16 +13,31 @@ export default function ClientApp() {
   const [programs, setPrograms] = useState([]);
   const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [settingsError, setSettingsError] = useState('');
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('الكل');
   const [active, setActive] = useState(null);
 
   useEffect(() => {
-    const unsub1 = subscribePrograms((data) => {
-      setPrograms(data);
-      setLoading(false);
-    });
-    const unsub2 = subscribeSettings(setSettings);
+    const unsub1 = subscribePrograms(
+      (data) => {
+        setPrograms(data);
+        setLoadError('');
+        setLoading(false);
+      },
+      (error) => {
+        setLoadError(firestoreErrorMessage(error));
+        setLoading(false);
+      },
+    );
+    const unsub2 = subscribeSettings(
+      (data) => {
+        setSettings(data);
+        setSettingsError('');
+      },
+      (error) => setSettingsError(firestoreErrorMessage(error)),
+    );
     return () => {
       unsub1();
       unsub2();
@@ -42,6 +57,12 @@ export default function ClientApp() {
   return (
     <div dir="rtl" className="min-h-screen bg-stone-100 text-stone-900">
       <CoverHeader settings={settings} />
+
+      {settingsError && (
+        <p role="alert" className="max-w-5xl mx-auto px-4 pt-3 text-center text-red-700 text-xs">
+          {settingsError}
+        </p>
+      )}
 
       <div className="max-w-5xl mx-auto md:flex md:gap-4 md:px-4">
         <div className="flex-1">
@@ -77,6 +98,10 @@ export default function ClientApp() {
 
           {loading ? (
             <p className="text-center text-stone-400 text-sm mt-10">جاري تحميل البرامج...</p>
+          ) : loadError ? (
+            <p role="alert" className="text-center text-red-700 bg-red-50 border border-red-200 rounded-xl p-4 mx-4 mt-8 text-sm">
+              {loadError}
+            </p>
           ) : groups.length === 0 ? (
             <p className="text-center text-stone-400 text-sm mt-10">لا توجد برامج متاحة حالياً</p>
           ) : (
