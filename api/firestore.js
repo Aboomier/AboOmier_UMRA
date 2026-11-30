@@ -44,12 +44,13 @@ export default async function handler(req, res) {
   if (!allowedCollections.has(collection) || !['list', 'get', 'create', 'update', 'delete'].includes(action)) {
     return res.status(400).json({ code: 'invalid-argument', message: 'طلب قاعدة البيانات غير صالح.' });
   }
-  const projectId = process.env.VITE_FIREBASE_PROJECT_ID;
-  const apiKey = process.env.VITE_FIREBASE_API_KEY;
-  if (!projectId || !apiKey) return res.status(500).json({ code: 'failed-precondition', message: 'إعدادات Firebase غير مكتملة على الخادم.' });
+  // Firebase project IDs are public configuration. Keep a fallback because Vite
+  // exposes VITE_* variables to the client build, but not necessarily to Functions.
+  const projectId = process.env.VITE_FIREBASE_PROJECT_ID || 'omra-programs';
+  if (!projectId) return res.status(500).json({ code: 'failed-precondition', message: 'إعدادات Firebase غير مكتملة على الخادم.' });
   const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/${collection}`;
   let url = action === 'list' ? base : `${base}/${encodeURIComponent(id || '')}`;
-  const params = new URLSearchParams({ key: apiKey });
+  const params = new URLSearchParams();
   const headers = { 'Content-Type': 'application/json' };
   const authorization = req.headers.authorization;
   if (authorization) headers.Authorization = authorization;
