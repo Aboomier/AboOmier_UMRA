@@ -1,4 +1,4 @@
-const allowedCollections = new Set(['programs', 'companies', 'settings']);
+const allowedCollections = new Set(['programs', 'companies', 'settings', 'adminUsers']);
 
 function encode(value) {
   if (value === null) return { nullValue: null };
