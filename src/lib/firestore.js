@@ -1,7 +1,7 @@
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth } from '../firebase';
 
-const allowedCollections = new Set(['programs', 'companies', 'settings']);
+const allowedCollections = new Set(['programs', 'companies', 'settings', 'adminUsers']);
 
 async function request(action, collectionName, { id, data } = {}) {
   if (!allowedCollections.has(collectionName)) throw new Error('مجموعة بيانات غير مدعومة.');
@@ -71,6 +71,24 @@ export function subscribeSettings(cb, onError) {
   return () => { stopped = true; clearTimeout(timer); };
 }
 export function updateSettings(data) { return request('update', 'settings', { id: 'site', data }); }
+
+export async function getAdminRole(email) {
+  if (!email) return null;
+  const { document = {} } = await request('get', 'adminUsers', { id: email.trim().toLowerCase() });
+  return document.role || null;
+}
+
+export function subscribeAdminUsers(cb, onError) { return subscribe('adminUsers', cb, onError); }
+export function saveEditor(email) {
+  const normalizedEmail = email.trim().toLowerCase();
+  return request('update', 'adminUsers', {
+    id: normalizedEmail,
+    data: { email: normalizedEmail, role: 'editor' },
+  });
+}
+export function removeAdminUser(email) {
+  return request('delete', 'adminUsers', { id: email.trim().toLowerCase() });
+}
 
 export function loginAdmin(email, password) { return signInWithEmailAndPassword(auth, email, password); }
 export function logoutAdmin() { return signOut(auth); }
