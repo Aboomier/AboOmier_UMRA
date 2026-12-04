@@ -1,4 +1,4 @@
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth } from '../firebase';
 
 const allowedCollections = new Set(['programs', 'companies', 'settings', 'adminUsers']);
@@ -90,6 +90,11 @@ export function removeAdminUser(email) {
   return request('delete', 'adminUsers', { id: email.trim().toLowerCase() });
 }
 
-export function loginAdmin(email, password) { return signInWithEmailAndPassword(auth, email, password); }
+export function loginAdmin(email, password) {
+  return signInWithEmailAndPassword(auth, email.trim(), password);
+}
+export function sendAdminPasswordReset(email) {
+  return sendPasswordResetEmail(auth, email.trim());
+}
 export function logoutAdmin() { return signOut(auth); }
 export function onAuthChange(cb) { return onAuthStateChanged(auth, cb); }
